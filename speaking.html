@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>口语跟读 🎤</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .speak-card {
+      background: linear-gradient(135deg, #4A148C, #7B1FA2);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .speak-sentence {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+    .speak-sentence-zh {
+      font-size: 15px;
+      opacity: 0.8;
+    }
+    .listen-first-btn {
+      background: rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 50px;
+      color: #fff;
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .status-area {
+      text-align: center;
+      min-height: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .status-text {
+      font-size: 16px;
+      color: var(--text-light);
+    }
+    .recognized-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      padding: 12px 16px;
+      background: #E3F2FD;
+      border-radius: var(--radius-sm);
+      width: 100%;
+      text-align: center;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-bar {
+      height: 12px;
+      border-radius: 6px;
+      background: #E0E0E0;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.6s ease;
+    }
+    .no-sr-tip {
+      background: #FFF3E0;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      color: var(--accent-dark);
+      font-size: 14px;
+      margin-bottom: 16px;
+      text-align: center;
+      display: none;
+    }
+    .no-sr-tip.show { display: block; }
+    .manual-done-btn {
+      display: none;
+    }
+    .manual-done-btn.show { display: flex; }
+    .wave-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 40px;
+      margin: 8px 0;
+      display: none;
+    }
+    .wave-container.show { display: flex; }
+    .wave-bar {
+      width: 6px;
+      background: var(--coral);
+      border-radius: 3px;
+      animation: wave-bounce 0.6s infinite ease-in-out;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+    @keyframes wave-bounce {
+      0%, 100% { height: 8px; }
+      50% { height: 32px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="page-header">
+    <button class="back-btn" onclick="history.back()">←</button>
+    <span class="header-emoji" style="margin-left:40px">🎤</span>
+    <h1>口语跟读</h1>
+    <div class="subtitle">大声说英语，练习发音！</div>
+  </div>
+
+  <div class="content-area" style="padding-top:28px">
+    <!-- 语音识别不支持提示 -->
+    <div class="no-sr-tip" id="noSrTip">
+      ⚠️ 您的浏览器不支持语音识别，将使用「跟读模式」：听录音后大声跟读，点击「我读完了」继续
+    </div>
+
+    <div class="progress-text" id="progressText">0 / 4</div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+
+    <div id="speakArea">
+      <!-- 句子卡片 -->
+      <div class="speak-card">
+        <div class="speak-sentence" id="speakSentence">Hello! My name is Tom.</div>
+        <div class="speak-sentence-zh" id="speakSentenceZh">你好！我叫汤姆。</div>
+        <button class="listen-first-btn" onclick="listenSentence()">🔊 先听一遍</button>
+      </div>
+
+      <!-- 状态区 -->
+      <div class="card">
+        <div class="status-area">
+          <div class="status-text" id="statusText">先听一遍，然后点击麦克风开始跟读</div>
+          <div class="wave-container" id="waveContainer">
+            <div class="wave-bar" style="height:20px"></div>
+            <div class="wave-bar" style="height:32px"></div>
+            <div class="wave-bar" style="height:16px"></div>
+            <div class="wave-bar" style="height:28px"></div>
+            <div class="wave-bar" style="height:12px"></div>
+          </div>
+          <div class="recognized-text" id="recognizedText" style="display:none"></div>
+        </div>
+
+        <!-- 麦克风按钮 -->
+        <button class="mic-btn" id="micBtn" onclick="toggleRecord()">🎤</button>
+        <div style="text-align:center;font-size:13px;color:var(--text-light)" id="micHint">点击开始录音</div>
+
+        <!-- 手动完成按钮 -->
+        <button class="btn btn-outline btn-block manual-done-btn" id="manualDoneBtn" onclick="nextSentence()">
+          ✅ 我读完了，下一句
+        </button>
+      </div>
+
+      <!-- 得分显示 -->
+      <div class="card" id="scoreCard" style="display:none">
+        <div class="score-display">
+          <div class="score-stars" id="scoreStars">⭐⭐⭐</div>
+          <div class="score-label" id="scoreLabel">太棒了！</div>
+        </div>
+        <div class="score-bar">
+          <div class="score-bar-fill" id="scoreBarFill" style="width:0%"></div>
+        </div>
+        <div style="text-align:center;font-size:14px;color:var(--text-light)" id="scorePercent">100%</div>
+        <div style="font-size:14px;color:var(--text-light);margin-top:8px;text-align:center" id="recText"></div>
+        <button class="btn btn-primary btn-block mt-16" onclick="nextSentence()">下一句 →</button>
+      </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div id="resultScreen" style="display:none">
+      <div class="result-screen">
+        <div class="result-emoji">🎤</div>
+        <div class="result-title">口语练习完成！</div>
+        <div class="result-stars-earned" id="speakStarsEarned">+15 ⭐ 已获得</div>
+        <div style="color:var(--text-light);font-size:15px;margin-bottom:28px">坚持朗读，英语越来越棒！</div>
+        <button class="btn btn-accent btn-lg" onclick="window.location.href='index.html'">回到首页</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a class="nav-item" href="index.html"><span class="nav-icon">🏠</span><span>首页</span></a>
+    <a class="nav-item" href="vocabulary.html"><span class="nav-icon">📖</span><span>单词</span></a>
+    <a class="nav-item" href="listening.html"><span class="nav-icon">🎧</span><span>听力</span></a>
+    <a class="nav-item active" href="speaking.html"><span class="nav-icon">🎤</span><span>口语</span></a>
+    <a class="nav-item" href="profile.html"><span class="nav-icon">👤</span><span>我的</span></a>
+  </nav>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  let sentences = [];
+  let currentIdx = 0;
+  let srSupported = false;
+  let isRecording = false;
+  let srInstance = null;
+
+  function init() {
+    sentences = App.getDailySpeaking(4);
+
+    // 检测语音识别支持
+    srSupported = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (!srSupported) {
+      document.getElementById('noSrTip').classList.add('show');
+      document.getElementById('manualDoneBtn').classList.add('show');
+      document.getElementById('micBtn').style.display = 'none';
+      document.getElementById('micHint').style.display = 'none';
+    }
+
+    renderSentence();
+  }
+
+  function renderSentence() {
+    const s = sentences[currentIdx];
+    if (!s) return;
+    document.getElementById('progressText').textContent = `${currentIdx} / ${sentences.length}`;
+    document.getElementById('progressFill').style.width = `${(currentIdx/sentences.length)*100}%`;
+    document.getElementById('speakSentence').textContent = s.text;
+    document.getElementById('speakSentenceZh').textContent = s.zh;
+    document.getElementById('statusText').textContent = '先听一遍，然后点击麦克风开始跟读';
+    document.getElementById('recognizedText').style.display = 'none';
+    document.getElementById('waveContainer').classList.remove('show');
+    document.getElementById('scoreCard').style.display = 'none';
+    document.getElementById('micBtn').classList.remove('recording');
+    document.getElementById('micHint').textContent = '点击开始录音';
+    isRecording = false;
+  }
+
+  function listenSentence() {
+    const s = sentences[currentIdx];
+    App.speak(s.text);
+  }
+
+  function toggleRecord() {
+    if (isRecording) {
+      stopRecord();
+    } else {
+      startRecord();
+    }
+  }
+
+  function startRecord() {
+    isRecording = true;
+    document.getElementById('micBtn').classList.add('recording');
+    document.getElementById('micHint').textContent = '录音中... 点击停止';
+    document.getElementById('statusText').textContent = '正在听你说...';
+    document.getElementById('waveContainer').classList.add('show');
+    document.getElementById('recognizedText').style.display = 'none';
+    document.getElementById('scoreCard').style.display = 'none';
+
+    const target = sentences[currentIdx].text;
+    srInstance = App.startRecognition(
+      target,
+      (result) => {
+        isRecording = false;
+        document.getElementById('micBtn').classList.remove('recording');
+        document.getElementById('waveContainer').classList.remove('show');
+        document.getElementById('micHint').textContent = '点击重新录音';
+        showScore(result.score, result.recognized, target);
+      },
+      (err) => {
+        isRecording = false;
+        document.getElementById('micBtn').classList.remove('recording');
+        document.getElementById('waveContainer').classList.remove('show');
+        if (err === 'not_supported') {
+          document.getElementById('noSrTip').classList.add('show');
+          document.getElementById('manualDoneBtn').classList.add('show');
+        } else {
+          document.getElementById('statusText').textContent = '识别失败，请重试或点击「我读完了」';
+          document.getElementById('manualDoneBtn').classList.add('show');
+        }
+      }
+    );
+
+    // 10秒自动停止
+    setTimeout(() => {
+      if (isRecording && srInstance) {
+        srInstance.stop();
+      }
+    }, 10000);
+  }
+
+  function stopRecord() {
+    if (srInstance) {
+      srInstance.stop();
+      srInstance = null;
+    }
+    isRecording = false;
+    document.getElementById('micBtn').classList.remove('recording');
+    document.getElementById('waveContainer').classList.remove('show');
+    document.getElementById('micHint').textContent = '点击重新录音';
+  }
+
+  function showScore(score, recognized, target) {
+    document.getElementById('scoreCard').style.display = 'block';
+    document.getElementById('recognizedText').style.display = 'flex';
+    document.getElementById('recognizedText').textContent = recognized ? `你说的：「${recognized}」` : '未能识别，请重试';
+
+    const pct = Math.min(100, Math.max(0, score));
+    document.getElementById('scoreBarFill').style.width = pct + '%';
+    document.getElementById('scoreBarFill').style.background =
+      pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--accent)' : 'var(--coral)';
+    document.getElementById('scorePercent').textContent = `相似度：${pct}%`;
+
+    let stars, label, cls;
+    if (pct >= 70) {
+      stars = '⭐⭐⭐'; label = '太棒了！发音很准！'; cls = 'great';
+    } else if (pct >= 40) {
+      stars = '⭐⭐'; label = '不错哦！再练一遍！'; cls = 'good';
+    } else {
+      stars = '⭐'; label = '再来一次吧！'; cls = 'retry';
+    }
+    document.getElementById('scoreStars').textContent = stars;
+    document.getElementById('scoreLabel').textContent = label;
+    document.getElementById('scoreLabel').className = `score-label ${cls}`;
+    document.getElementById('recText').textContent = `目标：「${target}」`;
+
+    if (pct >= 70) spawnStars(document.getElementById('scoreCard'));
+  }
+
+  function nextSentence() {
+    currentIdx++;
+    if (currentIdx < sentences.length) {
+      renderSentence();
+    } else {
+      finishSpeak();
+    }
+  }
+
+  function finishSpeak() {
+    const result = App.completeModule('speak');
+    document.getElementById('speakArea').style.display = 'none';
+    document.getElementById('resultScreen').style.display = 'block';
+    document.getElementById('speakStarsEarned').textContent = result.alreadyDone
+      ? '已经完成过啦！'
+      : `+${result.earned} ⭐ 已获得！共 ${result.totalStars} 颗星`;
+  }
+
+  function spawnStars(anchor) {
+    const rect = anchor.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    for (let i = 0; i < 10; i++) {
+      const el = document.createElement('div');
+      el.className = 'star-particle';
+      el.textContent = ['⭐','🌟','✨'][i%3];
+      el.style.left = cx + 'px';
+      el.style.top = cy + 'px';
+      const angle = (i / 10) * 360;
+      const dist = 60 + Math.random() * 80;
+      el.style.setProperty('--dx', `${Math.cos(angle*Math.PI/180)*dist}px`);
+      el.style.setProperty('--dy', `${Math.sin(angle*Math.PI/180)*dist}px`);
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

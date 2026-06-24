@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>我的成就 👤</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .profile-header {
+      background: linear-gradient(135deg, #FF6F00, var(--coral));
+      color: #fff;
+      padding: 28px 20px 40px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+    .profile-header::after {
+      content: '';
+      position: absolute;
+      bottom: -16px;
+      left: 0; right: 0;
+      height: 32px;
+      background: var(--bg);
+      border-radius: 50% 50% 0 0 / 32px 32px 0 0;
+    }
+    .avatar {
+      width: 80px;
+      height: 80px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+    }
+    .profile-name {
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .profile-subtitle {
+      font-size: 14px;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+    .stars-showcase {
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 10px 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 12px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-card .card-title {
+      margin-bottom: 14px;
+    }
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .sticker-item {
+      aspect-ratio: 1;
+      background: #F5F5F5;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      cursor: pointer;
+      transition: transform 0.15s;
+      filter: grayscale(1);
+      opacity: 0.35;
+      position: relative;
+    }
+    .sticker-item.unlocked {
+      filter: none;
+      opacity: 1;
+      background: linear-gradient(135deg, #FFF9C4, #FFF3E0);
+      box-shadow: var(--shadow-sm);
+    }
+    .sticker-item.unlocked:active { transform: scale(0.9); }
+    .sticker-item .sticker-lock {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      font-size: 12px;
+    }
+    .redeem-info {
+      font-size: 13px;
+      color: var(--text-light);
+      text-align: center;
+      margin-top: 12px;
+    }
+    .streak-ring {
+      text-align: center;
+      padding: 16px 0;
+    }
+    .streak-ring .ring-num {
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--coral);
+    }
+    .streak-ring .ring-label {
+      font-size: 14px;
+      color: var(--text-light);
+    }
+    .reset-btn {
+      background: transparent;
+      border: 1.5px solid #E0E0E0;
+      color: #BDBDBD;
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- 个人档案头部 -->
+  <div class="profile-header">
+    <div class="avatar">🎓</div>
+    <div class="profile-name">英语小达人</div>
+    <div class="profile-subtitle">三升四年级 · 人教版 PEP</div>
+    <div class="stars-showcase">⭐ <span id="totalStarsNum">0</span> 颗星</div>
+  </div>
+
+  <div class="content-area" style="padding-top:28px">
+
+    <!-- 统计数据 -->
+    <div class="stat-card">
+      <div class="card-title">📊 学习统计</div>
+      <div class="stat-row">
+        <span>🔥 连续打卡</span>
+        <span class="stat-val" id="statStreak">0 天</span>
+      </div>
+      <div class="stat-row">
+        <span>📅 累计打卡</span>
+        <span class="stat-val" id="statTotalDays">0 天</span>
+      </div>
+      <div class="stat-row">
+        <span>🌈 全勤完成</span>
+        <span class="stat-val" id="statAllDone">0 天</span>
+      </div>
+      <div class="stat-row">
+        <span>⭐ 累计积分</span>
+        <span class="stat-val" id="statStars">0 颗</span>
+      </div>
+    </div>
+
+    <!-- 勋章墙 -->
+    <div class="stat-card">
+      <div class="card-title">🏅 我的勋章</div>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </div>
+
+    <!-- 打卡日历 -->
+    <div class="stat-card">
+      <div class="card-title">📅 打卡日历（最近28天）</div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div style="display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--text-light)">
+        <span><span style="background:var(--green);width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:4px"></span>全部完成</span>
+        <span><span style="background:var(--accent);width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:4px"></span>部分完成</span>
+      </div>
+    </div>
+
+    <!-- 贴纸收藏 -->
+    <div class="stat-card">
+      <div class="card-title">🌟 积分兑换贴纸</div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+      <div class="redeem-info" id="redeemInfo"></div>
+    </div>
+
+    <!-- 数据管理 -->
+    <div class="stat-card">
+      <div class="card-title">⚙️ 数据管理</div>
+      <div style="font-size:14px;color:var(--text-light);margin-bottom:12px">
+        所有学习记录存储在本地，清除浏览器缓存会丢失数据。
+      </div>
+      <button class="btn btn-outline btn-block" onclick="exportData()">📤 导出学习记录</button>
+      <button class="reset-btn" onclick="confirmReset()">🗑️ 重置所有数据</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a class="nav-item" href="index.html"><span class="nav-icon">🏠</span><span>首页</span></a>
+    <a class="nav-item" href="vocabulary.html"><span class="nav-icon">📖</span><span>单词</span></a>
+    <a class="nav-item" href="listening.html"><span class="nav-icon">🎧</span><span>听力</span></a>
+    <a class="nav-item" href="speaking.html"><span class="nav-icon">🎤</span><span>口语</span></a>
+    <a class="nav-item active" href="profile.html"><span class="nav-icon">👤</span><span>我的</span></a>
+  </nav>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  // 贴纸配置
+  const STICKERS = [
+    { id: 'st01', emoji: '🐱', name: '小猫', cost: 30 },
+    { id: 'st02', emoji: '🐼', name: '熊猫', cost: 40 },
+    { id: 'st03', emoji: '🌈', name: '彩虹', cost: 50 },
+    { id: 'st04', emoji: '🚀', name: '火箭', cost: 60 },
+    { id: 'st05', emoji: '🦄', name: '独角兽', cost: 80 },
+    { id: 'st06', emoji: '👑', name: '皇冠', cost: 100 },
+    { id: 'st07', emoji: '🎸', name: '吉他', cost: 120 },
+    { id: 'st08', emoji: '🌸', name: '樱花', cost: 50 },
+    { id: 'st09', emoji: '⚡', name: '闪电', cost: 70 },
+    { id: 'st10', emoji: '🎯', name: '靶心', cost: 90 },
+  ];
+
+  function init() {
+    const stats = App.getStats();
+    document.getElementById('totalStarsNum').textContent = stats.totalStars;
+    document.getElementById('statStreak').textContent = `${stats.streakDays} 天`;
+    document.getElementById('statTotalDays').textContent = `${stats.totalDays} 天`;
+    document.getElementById('statAllDone').textContent = `${stats.allDoneDays} 天`;
+    document.getElementById('statStars').textContent = `${stats.totalStars} 颗`;
+
+    renderBadges(stats.badges);
+    renderCalendar();
+    renderStickers(stats.totalStars);
+  }
+
+  function renderBadges(unlockedIds) {
+    const defs = App.getBadgeDefs();
+    const grid = document.getElementById('badgeGrid');
+    grid.innerHTML = '';
+    defs.forEach(def => {
+      const unlocked = unlockedIds.includes(def.id);
+      const el = document.createElement('div');
+      el.className = 'badge-item';
+      el.innerHTML = `
+        <div class="badge-icon ${unlocked ? 'unlocked' : 'locked'}" title="${def.desc}">
+          ${def.emoji}
+        </div>
+        <div class="badge-name">${def.name}</div>
+      `;
+      if (unlocked) {
+        el.querySelector('.badge-icon').addEventListener('click', () => {
+          alert(`🏅 ${def.name}\n${def.desc}`);
+        });
+      }
+      grid.appendChild(el);
+    });
+  }
+
+  function renderCalendar() {
+    const cal = App.getCalendar(28);
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+    for (const day of cal) {
+      const el = document.createElement('div');
+      el.className = 'cal-day' +
+        (day.completed === 4 ? ' done-full' : day.completed > 0 ? ' done-partial' : '') +
+        (day.isToday ? ' today' : '');
+      el.textContent = day.label;
+      el.title = day.completed > 0 ? `完成 ${day.completed}/4 项` : '未打卡';
+      grid.appendChild(el);
+    }
+  }
+
+  function renderStickers(totalStars) {
+    const state = App.load();
+    const owned = state.stickers || [];
+    const grid = document.getElementById('stickerGrid');
+    grid.innerHTML = '';
+
+    STICKERS.forEach(s => {
+      const isOwned = owned.includes(s.id);
+      const canBuy = !isOwned && totalStars >= s.cost;
+      const el = document.createElement('div');
+      el.className = `sticker-item ${isOwned ? 'unlocked' : ''}`;
+      el.innerHTML = `${s.emoji}<span class="sticker-lock">${isOwned ? '' : '🔒'}</span>`;
+      el.title = isOwned ? `${s.name} ✅` : `${s.name} (需要 ${s.cost} ⭐)`;
+
+      if (!isOwned && canBuy) {
+        el.style.filter = 'none';
+        el.style.opacity = '0.7';
+        el.style.border = '2px dashed var(--accent)';
+        el.onclick = () => redeemSticker(s, el);
+      } else if (isOwned) {
+        el.onclick = () => { el.style.animation = 'badge-pop 0.3s ease'; setTimeout(() => el.style.animation = '', 300); };
+      }
+      grid.appendChild(el);
+    });
+
+    const minCost = STICKERS.filter(s => !owned.includes(s.id)).map(s => s.cost).sort((a,b)=>a-b)[0];
+    document.getElementById('redeemInfo').textContent = 
+      owned.length === STICKERS.length
+        ? '🎉 所有贴纸都收集齐了！'
+        : `下一个贴纸需要 ${minCost || '—'} ⭐ | 当前：${totalStars} ⭐`;
+  }
+
+  function redeemSticker(sticker, el) {
+    const state = App.load();
+    if (state.totalStars < sticker.cost) return;
+    if (!confirm(`花费 ${sticker.cost} ⭐ 兑换「${sticker.name}」贴纸？`)) return;
+    state.totalStars -= sticker.cost;
+    state.stickers = state.stickers || [];
+    state.stickers.push(sticker.id);
+    App.save(state);
+    document.getElementById('totalStarsNum').textContent = state.totalStars;
+    document.getElementById('statStars').textContent = `${state.totalStars} 颗`;
+    renderStickers(state.totalStars);
+    // 星星特效
+    spawnStars(el);
+  }
+
+  function exportData() {
+    const state = App.load();
+    const text = JSON.stringify(state, null, 2);
+    const blob = new Blob([text], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `英语打卡记录_${App.today()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function confirmReset() {
+    if (confirm('⚠️ 确定要清除所有学习记录吗？\n此操作不可恢复！')) {
+      localStorage.removeItem('englishCheckin_v1');
+      alert('数据已清除，页面将刷新。');
+      location.reload();
+    }
+  }
+
+  function spawnStars(anchor) {
+    const rect = (anchor || document.body).getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    for (let i = 0; i < 10; i++) {
+      const el = document.createElement('div');
+      el.className = 'star-particle';
+      el.textContent = ['⭐','🌟','✨'][i%3];
+      el.style.left = cx + 'px';
+      el.style.top = cy + 'px';
+      const angle = (i / 10) * 360;
+      const dist = 60 + Math.random() * 80;
+      el.style.setProperty('--dx', `${Math.cos(angle*Math.PI/180)*dist}px`);
+      el.style.setProperty('--dy', `${Math.sin(angle*Math.PI/180)*dist}px`);
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

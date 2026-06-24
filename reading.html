@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>阅读理解 📕</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .reading-header-card {
+      background: linear-gradient(135deg, #1B5E20, #388E3C);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .reading-header-card .r-emoji { font-size: 48px; margin-bottom: 8px; display: block; }
+    .reading-header-card .r-title { font-size: 20px; font-weight: 800; }
+    .reading-header-card .r-title-zh { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+    .toggle-zh-btn {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary-dark);
+      padding: 7px 16px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .question-block {
+      background: #fff;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .q-text {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .q-text-zh {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 12px;
+    }
+    .q-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .q-opt-btn {
+      background: #F5F5F5;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .q-opt-btn:active { transform: scale(0.97); }
+    .q-opt-btn.selected { border-color: var(--primary); background: #E1F5FE; }
+    .q-opt-btn.correct  { background: #E8F5E9; border-color: var(--green); color: #1B5E20; }
+    .q-opt-btn.wrong    { background: #FFEBEE; border-color: var(--red); color: #B71C1C; }
+    .submit-area { padding: 0 0 16px; }
+    .reading-score-card {
+      background: linear-gradient(135deg, var(--accent), var(--coral));
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .reading-score-card .rs-emoji { font-size: 56px; display: block; margin-bottom: 10px; }
+    .reading-score-card .rs-score { font-size: 32px; font-weight: 900; }
+    .reading-score-card .rs-desc  { font-size: 16px; opacity: 0.9; margin-top: 6px; }
+    .explain-block {
+      background: #FFF8E1;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 14px;
+      color: #795548;
+      margin-top: 6px;
+      display: none;
+      line-height: 1.6;
+    }
+    .explain-block.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="page-header">
+    <button class="back-btn" onclick="history.back()">←</button>
+    <span class="header-emoji" style="margin-left:40px">📕</span>
+    <h1>阅读理解</h1>
+    <div class="subtitle">读短文，答问题，涨知识！</div>
+  </div>
+
+  <div class="content-area" style="padding-top:28px">
+    <!-- 阅读阶段 -->
+    <div id="readingPhase">
+      <div class="reading-header-card">
+        <span class="r-emoji" id="articleEmoji">🏫</span>
+        <div class="r-title" id="articleTitle">My Classroom</div>
+        <div class="r-title-zh" id="articleTitleZh">我的教室</div>
+      </div>
+
+      <button class="toggle-zh-btn" onclick="toggleZh()">🔀 显示/隐藏中文翻译</button>
+      <div class="reading-text" id="articleText"></div>
+      <div class="reading-zh" id="articleZh"></div>
+
+      <button class="btn btn-primary btn-block btn-lg" style="margin-top:16px" onclick="startQuiz()">
+        我读完了，开始答题 →
+      </button>
+    </div>
+
+    <!-- 答题阶段 -->
+    <div id="quizPhase" style="display:none">
+      <div class="card" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;margin-bottom:16px">
+        <div style="font-size:17px;font-weight:700">📝 回答问题</div>
+        <div style="font-size:13px;opacity:0.85;margin-top:4px">根据文章内容选择正确答案</div>
+      </div>
+      <div id="questionsContainer"></div>
+      <div class="submit-area">
+        <button class="btn btn-accent btn-block btn-lg" id="submitBtn" onclick="submitAnswers()">
+          ✅ 提交答案
+        </button>
+      </div>
+    </div>
+
+    <!-- 结果阶段 -->
+    <div id="resultPhase" style="display:none">
+      <div class="reading-score-card">
+        <span class="rs-emoji" id="rsEmoji">🏆</span>
+        <div class="rs-score" id="rsScore">3 / 3</div>
+        <div class="rs-desc" id="rsDesc">全部答对！太厉害了！</div>
+      </div>
+
+      <!-- 答案解析 -->
+      <div class="card">
+        <div class="card-title">📋 答案解析</div>
+        <div id="explanationContainer"></div>
+      </div>
+
+      <div class="result-stars-earned text-center mt-16" id="readStarsEarned">+10 ⭐</div>
+      <button class="btn btn-accent btn-block btn-lg mt-16" onclick="window.location.href='index.html'">回到首页</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a class="nav-item" href="index.html"><span class="nav-icon">🏠</span><span>首页</span></a>
+    <a class="nav-item" href="vocabulary.html"><span class="nav-icon">📖</span><span>单词</span></a>
+    <a class="nav-item" href="listening.html"><span class="nav-icon">🎧</span><span>听力</span></a>
+    <a class="nav-item" href="speaking.html"><span class="nav-icon">🎤</span><span>口语</span></a>
+    <a class="nav-item active" href="profile.html"><span class="nav-icon">👤</span><span>我的</span></a>
+  </nav>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  let article = null;
+  let userAnswers = {};
+  let zhVisible = false;
+
+  function init() {
+    article = App.getDailyReading();
+    document.getElementById('articleEmoji').textContent = article.emoji;
+    document.getElementById('articleTitle').textContent = article.title;
+    document.getElementById('articleTitleZh').textContent = article.titleZh;
+    document.getElementById('articleText').textContent = article.text;
+    document.getElementById('articleZh').textContent = article.textZh;
+  }
+
+  function toggleZh() {
+    zhVisible = !zhVisible;
+    document.getElementById('articleZh').classList.toggle('show', zhVisible);
+  }
+
+  function startQuiz() {
+    document.getElementById('readingPhase').style.display = 'none';
+    document.getElementById('quizPhase').style.display = 'block';
+    renderQuestions();
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById('questionsContainer');
+    container.innerHTML = '';
+    article.questions.forEach((q, qi) => {
+      const block = document.createElement('div');
+      block.className = 'question-block';
+      block.innerHTML = `
+        <div class="q-text">${qi+1}. ${q.q}</div>
+        <div class="q-text-zh">${q.qZh}</div>
+        <div class="q-options" id="opts_${qi}">
+          ${q.options.map((opt, oi) => `
+            <button class="q-opt-btn" id="opt_${qi}_${oi}" onclick="selectOpt(${qi}, ${oi})">
+              ${String.fromCharCode(65+oi)}. ${opt}
+            </button>
+          `).join('')}
+        </div>
+      `;
+      container.appendChild(block);
+    });
+  }
+
+  function selectOpt(qi, oi) {
+    // 取消同组其他选项
+    article.questions[qi].options.forEach((_, i) => {
+      document.getElementById(`opt_${qi}_${i}`).classList.remove('selected');
+    });
+    document.getElementById(`opt_${qi}_${oi}`).classList.add('selected');
+    userAnswers[qi] = oi;
+  }
+
+  function submitAnswers() {
+    // 检查是否全部作答
+    if (Object.keys(userAnswers).length < article.questions.length) {
+      alert('还有问题没有回答哦！请选择所有题目的答案。');
+      return;
+    }
+
+    let correct = 0;
+    article.questions.forEach((q, qi) => {
+      const chosen = userAnswers[qi];
+      const isOk = chosen === q.answer;
+      if (isOk) correct++;
+      // 标记颜色
+      q.options.forEach((_, oi) => {
+        const btn = document.getElementById(`opt_${qi}_${oi}`);
+        btn.onclick = null;
+        if (oi === q.answer) btn.classList.add('correct');
+        else if (oi === chosen && !isOk) btn.classList.add('wrong');
+      });
+    });
+
+    document.getElementById('quizPhase').style.display = 'none';
+    document.getElementById('resultPhase').style.display = 'block';
+    showResult(correct);
+  }
+
+  function showResult(correct) {
+    const total = article.questions.length;
+    const emoji = correct === total ? '🏆' : correct >= total/2 ? '🌟' : '💪';
+    const desc = correct === total ? '全部答对！太厉害了！'
+               : correct >= total/2 ? '答对大半，继续加油！'
+               : '没关系，多读几遍再试！';
+
+    document.getElementById('rsEmoji').textContent = emoji;
+    document.getElementById('rsScore').textContent = `${correct} / ${total}`;
+    document.getElementById('rsDesc').textContent = desc;
+
+    // 解析
+    const expContainer = document.getElementById('explanationContainer');
+    expContainer.innerHTML = '';
+    article.questions.forEach((q, qi) => {
+      const isOk = userAnswers[qi] === q.answer;
+      const el = document.createElement('div');
+      el.style.cssText = 'padding:10px 0;border-bottom:1px solid #F5F5F5';
+      el.innerHTML = `
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">
+          ${isOk ? '✅' : '❌'} ${qi+1}. ${q.q}
+        </div>
+        <div style="font-size:13px;color:var(--text-light)">正确答案：${String.fromCharCode(65+q.answer)}. ${q.options[q.answer]}</div>
+      `;
+      expContainer.appendChild(el);
+    });
+
+    const result = App.completeModule('read');
+    document.getElementById('readStarsEarned').textContent = result.alreadyDone
+      ? '已经完成过啦！'
+      : `+${result.earned} ⭐ 已获得！共 ${result.totalStars} 颗星`;
+
+    if (correct === total) spawnStars(document.getElementById('rsEmoji'));
+  }
+
+  function spawnStars(anchor) {
+    const rect = anchor.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    for (let i = 0; i < 12; i++) {
+      const el = document.createElement('div');
+      el.className = 'star-particle';
+      el.textContent = ['⭐','🌟','✨','🎉'][i%4];
+      el.style.left = cx + 'px';
+      el.style.top = cy + 'px';
+      const angle = (i / 12) * 360;
+      const dist = 60 + Math.random() * 100;
+      el.style.setProperty('--dx', `${Math.cos(angle*Math.PI/180)*dist}px`);
+      el.style.setProperty('--dy', `${Math.sin(angle*Math.PI/180)*dist}px`);
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

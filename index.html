@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>英语打卡 🌟</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .home-header .deco-1 { position: absolute; right: -10px; top: 10px; font-size: 72px; opacity: 0.15; }
+    .home-header .deco-2 { position: absolute; right: 30px; bottom: 24px; font-size: 48px; opacity: 0.2; }
+    .all-done-banner {
+      background: linear-gradient(135deg, #66BB6A, #388E3C);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .all-done-banner.show { display: block; }
+    .all-done-banner .banner-emoji { font-size: 40px; display: block; }
+    .all-done-banner .banner-title { font-size: 20px; font-weight: 800; margin-top: 6px; }
+    .all-done-banner .banner-desc { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- 首页头部 -->
+  <div class="home-header">
+    <div class="deco-1">📚</div>
+    <div class="deco-2">⭐</div>
+    <div class="stars-display" id="starsDisplay">⭐ 0</div>
+    <div class="greeting" id="greetingText">早上好，同学！</div>
+    <div class="date-text" id="dateText">今天是 6月24日</div>
+    <div class="streak-badge" id="streakBadge">
+      🔥 <span id="streakNum">0</span> 天连续打卡
+    </div>
+  </div>
+
+  <div class="content-area">
+    <!-- 全部完成横幅 -->
+    <div class="all-done-banner" id="allDoneBanner">
+      <span class="banner-emoji">🎉</span>
+      <div class="banner-title">太棒了！今日打卡全部完成！</div>
+      <div class="banner-desc">获得额外 +20 颗星星奖励！坚持就是胜利！</div>
+    </div>
+
+    <!-- 今日任务 -->
+    <div class="section-title">📋 今日打卡任务</div>
+    <ul class="task-list" id="taskList">
+      <li class="task-item" id="task-vocab" onclick="goTo('vocabulary.html')">
+        <span class="task-emoji">📖</span>
+        <div class="task-info">
+          <div class="task-name">单词学习</div>
+          <div class="task-desc">每日10个单词，闪卡+拼写</div>
+        </div>
+        <div class="task-stars">+10 ⭐</div>
+        <div class="task-check" id="check-vocab"></div>
+      </li>
+      <li class="task-item" id="task-listen" onclick="goTo('listening.html')">
+        <span class="task-emoji">🎧</span>
+        <div class="task-info">
+          <div class="task-name">听力练习</div>
+          <div class="task-desc">听音选词，训练耳朵</div>
+        </div>
+        <div class="task-stars">+10 ⭐</div>
+        <div class="task-check" id="check-listen"></div>
+      </li>
+      <li class="task-item" id="task-speak" onclick="goTo('speaking.html')">
+        <span class="task-emoji">🎤</span>
+        <div class="task-info">
+          <div class="task-name">口语跟读</div>
+          <div class="task-desc">大声说英语，练习发音</div>
+        </div>
+        <div class="task-stars">+15 ⭐</div>
+        <div class="task-check" id="check-speak"></div>
+      </li>
+      <li class="task-item" id="task-read" onclick="goTo('reading.html')">
+        <span class="task-emoji">📕</span>
+        <div class="task-info">
+          <div class="task-name">阅读理解</div>
+          <div class="task-desc">短文阅读，答题挑战</div>
+        </div>
+        <div class="task-stars">+10 ⭐</div>
+        <div class="task-check" id="check-read"></div>
+      </li>
+    </ul>
+
+    <!-- 打卡日历 -->
+    <div class="card mt-16">
+      <div class="card-title">📅 本月打卡记录</div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div style="display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--text-light)">
+        <span><span style="background:var(--green);width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:4px"></span>全部完成</span>
+        <span><span style="background:var(--accent);width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:4px"></span>部分完成</span>
+        <span><span style="background:#f0f0f0;width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:4px"></span>未打卡</span>
+      </div>
+    </div>
+
+    <!-- 今日一句话 -->
+    <div class="card">
+      <div class="card-title">💬 每日一句</div>
+      <div id="dailySentence" style="font-size:18px;font-weight:700;color:var(--primary-dark);margin-bottom:6px"></div>
+      <div id="dailySentenceZh" style="font-size:14px;color:var(--text-light)"></div>
+      <button class="btn btn-outline mt-8" style="padding:8px 16px;font-size:14px" onclick="speakDaily()">
+        🔊 听一听
+      </button>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="bottom-nav">
+    <a class="nav-item active" href="index.html">
+      <span class="nav-icon">🏠</span>
+      <span>首页</span>
+    </a>
+    <a class="nav-item" href="vocabulary.html">
+      <span class="nav-icon">📖</span>
+      <span>单词</span>
+    </a>
+    <a class="nav-item" href="listening.html">
+      <span class="nav-icon">🎧</span>
+      <span>听力</span>
+    </a>
+    <a class="nav-item" href="speaking.html">
+      <span class="nav-icon">🎤</span>
+      <span>口语</span>
+    </a>
+    <a class="nav-item" href="profile.html">
+      <span class="nav-icon">👤</span>
+      <span>我的</span>
+    </a>
+  </nav>
+</div>
+
+<!-- 徽章弹窗 -->
+<div class="modal-overlay" id="badgeModal">
+  <div class="modal-box">
+    <span class="modal-emoji" id="badgeModalEmoji">🏆</span>
+    <div class="modal-title">解锁新徽章！</div>
+    <div class="modal-desc" id="badgeModalDesc"></div>
+    <button class="btn btn-accent btn-block" onclick="closeModal('badgeModal')">太棒了！</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  // ── 初始化首页 ─────────────────────────────────────────
+  function init() {
+    // 问候语
+    const h = new Date().getHours();
+    const greet = h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好';
+    document.getElementById('greetingText').textContent = `${greet}，小同学！加油学习 💪`;
+
+    // 日期
+    const now = new Date();
+    document.getElementById('dateText').textContent = 
+      `今天是 ${now.getMonth()+1}月${now.getDate()}日 ${['周日','周一','周二','周三','周四','周五','周六'][now.getDay()]}`;
+
+    // 统计
+    const stats = App.getStats();
+    document.getElementById('starsDisplay').textContent = `⭐ ${stats.totalStars}`;
+    document.getElementById('streakNum').textContent = stats.streakDays;
+
+    // 今日任务状态
+    const status = App.getModuleStatus();
+    const map = { vocab: 'vocab', listen: 'listen', speak: 'speak', read: 'read' };
+    for (const [mod, key] of Object.entries(map)) {
+      const item = document.getElementById(`task-${mod}`);
+      const check = document.getElementById(`check-${mod}`);
+      if (status[key]) {
+        item.classList.add('done');
+        check.textContent = '✓';
+      }
+    }
+
+    // 全部完成横幅
+    if (status.bonus) {
+      document.getElementById('allDoneBanner').classList.add('show');
+    }
+
+    // 日历
+    renderCalendar();
+
+    // 每日一句
+    const sentences = APP_DATA.speaking;
+    const today = App.today();
+    const dayNum = parseInt(today.replace(/-/g, ''));
+    const s = sentences[dayNum % sentences.length];
+    document.getElementById('dailySentence').textContent = s.text;
+    document.getElementById('dailySentenceZh').textContent = s.zh;
+    window._dailySentence = s.text;
+  }
+
+  function renderCalendar() {
+    const cal = App.getCalendar(28);
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+    for (const day of cal) {
+      const el = document.createElement('div');
+      el.className = 'cal-day' +
+        (day.completed === 4 ? ' done-full' : day.completed > 0 ? ' done-partial' : '') +
+        (day.isToday ? ' today' : '');
+      el.textContent = day.label;
+      if (day.completed > 0 && day.completed < 4) {
+        el.title = `完成 ${day.completed}/4 项`;
+      }
+      grid.appendChild(el);
+    }
+  }
+
+  function goTo(page) {
+    window.location.href = page;
+  }
+
+  function speakDaily() {
+    App.speak(window._dailySentence);
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+  }
+
+  init();
+</script>
+</body>
+</html>
